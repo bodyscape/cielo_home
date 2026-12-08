@@ -41,6 +41,15 @@ from .entity import CieloHomeEntity
 
 _LOGGER = logging.getLogger(__name__)
 
+# HA 2026.11 moved ClimateEntity temperatures to _attr_native_* (converted to the
+# user's unit system by HA). The old _attr_* names stop working in HA 2027.11.
+# Older HA releases only know the old names, so pick the prefix at import time.
+_TEMP_ATTR_PREFIX = (
+    "_attr_native_"
+    if hasattr(ClimateEntity, "native_temperature_unit")
+    else "_attr_"
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -107,7 +116,8 @@ class CieloHomeThermostat(CieloHomeEntity, ClimateEntity):
 
         if self._device.get_supportTargetTemp():
             self._attr_supported_features |= ClimateEntityFeature.TARGET_TEMPERATURE
-        self._attr_temperature_unit = self._device.get_unit_of_temperature()
+        self._temperature_unit = self._device.get_unit_of_temperature()
+        self._set_temperature_attr("temperature_unit", self._temperature_unit)
 
         self._attr_hvac_modes = self._device.get_hvac_modes()
         self._attr_fan_modes = self._device.get_fan_modes()
@@ -158,7 +168,7 @@ class CieloHomeThermostat(CieloHomeEntity, ClimateEntity):
             temp: int = int(
                 self._device.get_adjust_temp(
                     self._device.get_unit_of_temperature_appliance(),
-                    self._attr_temperature_unit,
+                    self._temperature_unit,
                     int(kwargs.get(ATTR_TEMPERATURE)),
                 )
             )
@@ -193,11 +203,19 @@ class CieloHomeThermostat(CieloHomeEntity, ClimateEntity):
         self._device.send_fan_mode(fan_mode)
         self._update_internal_state()
 
+    def _set_temperature_attr(self, name: str, value: Any) -> None:
+        """Set a temperature attribute under the name this HA version reads."""
+        setattr(self, _TEMP_ATTR_PREFIX + name, value)
+
     @callback
     def _update_internal_state(self):
         """Update our internal state from the last api response."""
-        self._attr_target_temperature = self._device.get_target_temperature()
-        self._attr_current_temperature = self._device.get_current_temperature()
+        self._set_temperature_attr(
+            "target_temperature", self._device.get_target_temperature()
+        )
+        self._set_temperature_attr(
+            "current_temperature", self._device.get_current_temperature()
+        )
         self._attr_current_humidity = self._device.get_humidity()
         if self._attr_fan_modes is not None:
             self._attr_fan_mode = self._device.get_fan_mode()
