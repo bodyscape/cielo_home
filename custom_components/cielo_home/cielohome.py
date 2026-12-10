@@ -220,6 +220,10 @@ class CieloHome:
                             return True
                     else:
                         _LOGGER.error("Call refreshToken error %s", response.status)
+        except (aiohttp.ClientError, TimeoutError):
+            if test:
+                raise
+            _LOGGER.error(sys.exc_info()[1])
         except Exception:
             _LOGGER.error(sys.exc_info()[1])
 
