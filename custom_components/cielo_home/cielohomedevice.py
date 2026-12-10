@@ -18,6 +18,8 @@ from .const import (
     FAN_FANSPEED_VALUE,
     FAN_HIGH,
     FAN_HIGH_VALUE,
+    FAN_SUPER_HIGH,
+    FAN_SUPER_HIGH_VALUE,
     FAN_LOW,
     FAN_LOW_VALUE,
     FAN_MEDIUM,
@@ -350,6 +352,10 @@ class CieloHomeDevice:
     def send_fan_speed_high(self) -> None:
         """None."""
         self._send_fan_speed(FAN_HIGH_VALUE)
+
+    def send_fan_speed_super_high(self) -> None:
+        """None."""
+        self._send_fan_speed(FAN_SUPER_HIGH_VALUE)
 
     def send_fan_speed_low(self) -> None:
         """None."""
@@ -817,6 +823,8 @@ class CieloHomeDevice:
                 fan_modes.append(FAN_MEDIUM)
             elif mode == "high":
                 fan_modes.append(FAN_HIGH)
+            elif mode == "super_high":
+                fan_modes.append(FAN_SUPER_HIGH)
 
         if len(fan_modes) > 0:
             return fan_modes
@@ -877,6 +885,8 @@ class CieloHomeDevice:
             return FAN_MEDIUM
         elif self.get_fanspeed() == "high":
             return FAN_HIGH
+        elif self.get_fanspeed() == "super_high":
+            return FAN_SUPER_HIGH
         else:
             return FAN_AUTO
 
@@ -1085,6 +1095,8 @@ class CieloHomeDevice:
             self.send_fan_speed_auto()
         elif fan_mode == FAN_HIGH:
             self.send_fan_speed_high()
+        elif fan_mode == FAN_SUPER_HIGH:
+            self.send_fan_speed_super_high()
         elif fan_mode == FAN_MEDIUM:
             self.send_fan_speed_medium()
         elif fan_mode == FAN_LOW:
