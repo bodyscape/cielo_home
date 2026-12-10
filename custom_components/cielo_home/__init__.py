@@ -5,10 +5,12 @@ from __future__ import annotations
 import logging
 from types import MappingProxyType, MethodType  # noqa: F401
 
+import aiohttp
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 
 from .cielohome import CieloHome
 from .cielohomedevice import CieloHomeDevice
@@ -37,13 +39,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     api = CieloHome(hass, entry)
     # setattr(entry.data, "user_id", "gfdgdfg")
 
-    if not await api.async_auth(
-        entry.data["access_token"],
-        entry.data["refresh_token"],
-        entry.data["session_id"],
-        entry.data["user_id"],
-        entry.data["x_api_key"],
-    ):
+    try:
+        authenticated = await api.async_auth(
+            entry.data["access_token"],
+            entry.data["refresh_token"],
+            entry.data["session_id"],
+            entry.data["user_id"],
+            entry.data["x_api_key"],
+        )
+    except (aiohttp.ClientError, TimeoutError) as err:
+        raise ConfigEntryNotReady(f"Cannot reach Cielo Home: {err}") from err
+    if not authenticated:
         # Stored token could not be refreshed (expired/revoked). Trigger the
         # re-auth flow so the user can log in again instead of silently ending
         # up with all entities unavailable (see issue #109).

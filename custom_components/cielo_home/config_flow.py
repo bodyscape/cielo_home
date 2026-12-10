@@ -6,6 +6,7 @@ from collections.abc import Mapping
 import logging
 from typing import Any
 
+import aiohttp
 import voluptuous as vol
 
 from homeassistant.config_entries import (
@@ -54,14 +55,18 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
         raise InvalidAuth
 
     # Confirm the obtained tokens actually work against the /web/* API.
-    if not await api.async_refresh_token(
-        tokens["access_token"],
-        tokens["refresh_token"],
-        tokens["session_id"],
-        tokens["user_id"],
-        tokens["x_api_key"],
-        True,
-    ):
+    try:
+        valid = await api.async_refresh_token(
+            tokens["access_token"],
+            tokens["refresh_token"],
+            tokens["session_id"],
+            tokens["user_id"],
+            tokens["x_api_key"],
+            True,
+        )
+    except (aiohttp.ClientError, TimeoutError) as err:
+        raise CannotConnect from err
+    if not valid:
         _LOGGER.error("Cielo tokens failed validation")
         raise InvalidAuth
 
