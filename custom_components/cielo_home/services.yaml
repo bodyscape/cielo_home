@@ -89,6 +89,7 @@ sync_ac_state:
             - "low"
             - "medium"
             - "high"
+            - "super_high"
     # Key of the field
     swing:
       # Field name as shown in UI
