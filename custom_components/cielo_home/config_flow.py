@@ -211,15 +211,18 @@ class OptionsFlowHandler(OptionsFlow):
 
         if user_input is not None:
             # Persist the toggles into entry.data (where __init__ reads them)
-            # and trigger a reload via the update listener.
+            # and reload to apply them.
             new_data = {
                 **self.config_entry.data,
                 "force_connection_source": user_input["force_connection_source"],
                 "connection_source": user_input["connection_source"],
             }
-            self.hass.config_entries.async_update_entry(
+            if self.hass.config_entries.async_update_entry(
                 self.config_entry, data=new_data
-            )
+            ):
+                self.hass.config_entries.async_schedule_reload(
+                    self.config_entry.entry_id
+                )
             return self.async_create_entry(title="", data={})
 
         return self.async_show_form(
