@@ -1,7 +1,9 @@
 {
     "config": {
         "abort": {
-            "already_configured": "Equipamento já configurado"
+            "already_configured": "Equipamento já configurado",
+            "reauth_successful": "A nova autenticação foi bem-sucedida",
+            "reconfigure_successful": "A reconfiguração foi bem-sucedida"
         },
         "error": {
             "cannot_connect": "Falha na ligação",
@@ -10,10 +12,31 @@
         },
         "step": {
             "user": {
+                "description": "Inicie sessão com a sua conta Cielo Home.",
                 "data": {
                     "host": "Host",
-                    "password": "Password",
-                    "username": "Utilizador"
+                    "password": "Palavra-passe",
+                    "force_connection_source": "Forçar o valor da origem da ligação (False por predefinição)",
+                    "connection_source": "Valor da origem da ligação (True ou False)",
+                    "username": "E-mail"
+                }
+            },
+            "reauth_confirm": {
+                "title": "Autenticar novamente o Cielo Home",
+                "description": "O token guardado expirou. Introduza o e-mail e a palavra-passe do Cielo Home para iniciar sessão novamente.",
+                "data": {
+                    "username": "E-mail",
+                    "password": "Palavra-passe"
+                }
+            },
+            "reconfigure": {
+                "title": "Reconfigurar o Cielo Home",
+                "description": "Introduza o e-mail e a palavra-passe do Cielo Home para renovar a ligação sem remover a integração.",
+                "data": {
+                    "username": "E-mail",
+                    "password": "Palavra-passe",
+                    "force_connection_source": "Forçar o valor da origem da ligação (False por predefinição)",
+                    "connection_source": "Valor da origem da ligação (True ou False)"
                 }
             }
         }
